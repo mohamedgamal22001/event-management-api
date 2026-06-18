@@ -1,59 +1,207 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 🎯 Event Management API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A RESTful API built with Laravel 11 for managing events, attendees, and automated reminders.
 
-## About Laravel
+This project focuses on backend API development including authentication, scheduling, notifications, and rate limiting.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 🚀 Project Overview
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+This API allows users to:
 
-## Learning Laravel
+- Register & Login using Sanctum authentication
+- Create, update, and delete events
+- Join events as attendees
+- Receive automated event reminders
+- Handle background tasks using Laravel Scheduler
+- Protect API using Rate Limiting (Throttling)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+---
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 🛠 Tech Stack
 
-## Laravel Sponsors
+- Laravel 11
+- MySQL
+- Laravel Sanctum (Authentication)
+- Laravel Scheduler (Task Scheduling)
+- Laravel Notifications (Email / System alerts)
+- Rate Limiting (Throttle API Requests)
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+---
 
-### Premium Partners
+## 🔐 Authentication
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+This project uses **Laravel Sanctum** for API authentication.
 
-## Contributing
+### Flow:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+1. User registers
+2. User logs in
+3. API returns token
+4. Token is used in all protected requests
 
-## Code of Conduct
+### Example:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```http
+Authorization: Bearer YOUR_TOKEN
+```
 
-## Security Vulnerabilities
+---
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## 📡 API Endpoints
 
-## License
+### Auth
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | /api/register | Register user |
+| POST | /api/login | Login user |
+| POST | /api/logout | Logout user |
+
+---
+
+### Events
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/events | Get all events |
+| GET | /api/events/{id} | Get single event |
+| POST | /api/events | Create event |
+| PUT | /api/events/{id} | Update event |
+| DELETE | /api/events/{id} | Delete event |
+
+---
+
+## 👥 Attendees System
+
+- Each event can have multiple attendees
+- Each attendee belongs to a user
+- Relationship: User → Attendee → Event
+
+---
+
+## ⏰ Scheduling System
+
+The system automatically runs scheduled tasks:
+
+- Send reminders before event start
+- Notify attendees about upcoming events
+
+Run scheduler locally:
+
+```bash
+php artisan schedule:work
+```
+
+---
+
+## 📬 Notifications
+
+Laravel Notifications are used to:
+
+- Send event reminders
+- Notify users about updates
+- Send emails via Mail driver
+
+---
+
+## 🚦 Rate Limiting (Throttle)
+
+To protect the API from abuse:
+
+- Limit requests per minute per user/IP
+- Applied on sensitive endpoints like:
+  - Create Event
+  - Delete Event
+
+Example limit:
+```
+5 requests per minute
+```
+
+---
+
+## 📦 Installation
+
+```bash
+git clone https://github.com/USERNAME/event-management-api.git
+
+cd event-management-api
+
+composer install
+
+cp .env.example .env
+
+php artisan key:generate
+
+php artisan migrate
+
+php artisan serve
+```
+
+---
+
+## ⚙️ Environment Setup
+
+Update `.env` file:
+
+```
+DB_DATABASE=your_database
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+---
+
+## 🧪 Testing API
+
+Use Postman or any API client:
+
+- Import endpoints
+- Add Authorization Bearer Token
+- Test CRUD operations
+
+---
+
+## 📁 Project Structure
+
+```
+User
+ ↓
+Event
+ ↓
+Attendee
+ ↓
+Notification
+ ↓
+Scheduler
+```
+
+---
+
+## 📌 Key Features Summary
+
+✔ RESTful API Design  
+✔ Secure Authentication (Sanctum)  
+✔ Event Management System  
+✔ Attendee Tracking  
+✔ Automated Reminders  
+✔ Background Scheduling  
+✔ API Rate Limiting  
+
+---
+
+## 🚀 Future Improvements
+
+- Queue system (Redis)
+- Real-time notifications (WebSockets)
+- Admin dashboard
+- Event analytics
+- Email templates upgrade
+
+---
+
+## 👨‍💻 Developer
+
+Built with Laravel 11 for learning and real-world backend API practice.
