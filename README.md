@@ -1,5 +1,7 @@
 # Event Management API
 
+[![tests](https://github.com/mohamedgamal22001/event-management-api/actions/workflows/tests.yml/badge.svg?branch=demo-deploy)](https://github.com/mohamedgamal22001/event-management-api/actions/workflows/tests.yml)
+
 A Laravel 12 REST API for creating and managing events. It uses Laravel Sanctum for token-based authentication and returns event data through API resources.
 
 ## Features
@@ -60,3 +62,29 @@ Use Postman or another HTTP client to call the routes above.
 ## Data model
 
 Events belong to a user and can have attendee records. The current API route file registers event routes; it does not register attendee endpoints.
+
+## Testing
+
+The suite runs on PHPUnit against an in-memory SQLite database, so it needs no
+external services:
+
+```bash
+php artisan test
+```
+
+It covers the behaviour the API promises:
+
+- listing events, newest first, paginated fifteen per page
+- loading the `user` and `attendees` relations only when `?include=` asks for them
+- showing a single event and returning 404 for one that does not exist
+- logging in for a Sanctum token, rejecting wrong credentials, and revoking
+  tokens on logout
+- creating an event with a token, rejecting guests with 401, and ignoring a
+  `user_id` sent in the body in favour of the authenticated user
+- validation failures on create and update (required fields, date order, name length)
+- updating and deleting your own event, 403 on somebody else's
+- the 60-requests-per-minute write throttle returning 429
+- the event policy, as a unit test
+
+GitHub Actions runs the same suite on PHP 8.4 with SQLite on every push and pull
+request: `.github/workflows/tests.yml`.
