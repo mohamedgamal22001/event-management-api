@@ -2,6 +2,8 @@
 
 A Laravel 12 REST API for creating and managing events. It uses Laravel Sanctum for token-based authentication and returns event data through API resources.
 
+Live demo: [Try the API](https://event-management-api-wkg7.onrender.com). This free instance sleeps after 15 minutes of inactivity, so the first request may take up to a minute. Demo data resets on restart.
+
 ## Features
 
 - Email and password login that returns a Sanctum token
