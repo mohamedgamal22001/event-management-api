@@ -230,7 +230,7 @@
     {
       id: 'logout', group: 'Authenticated', method: 'POST', path: '/api/logout', auth: true, prelogin: true,
       title: 'Log out',
-      desc: 'Revokes every token on the account. This demo signs in first and revokes that throwaway token, so the shared demo token above keeps working.'
+      desc: 'Revokes every token on an account. This demo signs in as a second seeded account (layla.hassan@example.com) and revokes that account\'s tokens, so the shared demo token above keeps working.'
     }
   ];
 
@@ -368,13 +368,13 @@
     button.disabled = true;
     button.textContent = 'Sending...';
 
-    // Logging out revokes every token on the account, so this one endpoint
-    // signs in for a throwaway token first instead of burning the demo token.
+    // Logging out revokes every token on the account it is called for, so this
+    // endpoint signs in as a second seeded user instead of the demo account.
     var tokenReady = current.prelogin
       ? fetch('/api/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify({ email: 'demo@eventmanagement.test', password: 'password' })
+          body: JSON.stringify({ email: 'layla.hassan@example.com', password: 'password' })
         }).then(function (r) { return r.json(); }).then(function (data) {
           if (!data.token) throw new Error('could not sign in for a throwaway token');
           headers['Authorization'] = 'Bearer ' + data.token;
