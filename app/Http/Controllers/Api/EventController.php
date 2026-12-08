@@ -9,7 +9,6 @@ use App\Http\Resources\EventResource;
 use App\Http\Traits\CanLoadRelationships;
 use App\Models\Event;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-use Illuminate\Support\Facades\Gate;
 
 
 class EventController extends BaseController
@@ -17,14 +16,6 @@ class EventController extends BaseController
      use AuthorizesRequests;
      use CanLoadRelationships;
      private $relations = ['user','attendees','attendees.user'];
-
-    public function __construct()
-         {
-            $this->middleware('throttle:60,1')->only(['store','destroy']);
-            $this->middleware('auth:sanctum')->except(['index', 'show']);
-            $this->authorizeResource(Event::class, 'event');
-         }
-
 
     public function index()
     {
@@ -37,6 +28,8 @@ class EventController extends BaseController
 
     public function store(StoreEventRequest $request)
     {
+        $this->authorize('create', Event::class);
+
         $data = $request->validated();
 
         $data['user_id'] = $request->user()->id;
@@ -56,9 +49,8 @@ class EventController extends BaseController
 
     public function update(UpdateEventRequest $request, Event $event)
    {
-       if(Gate::denies('update-event', $event)){
-           abort(403, 'Unauthorized');
-       }
+       $this->authorize('update', $event);
+
        $validated = $request->validated();
 
        $event->update($validated);
@@ -67,12 +59,14 @@ class EventController extends BaseController
 
      }
 
+
     public function destroy(Event $event)
     {
-            Event::destroy($event->id);
+            $this->authorize('delete', $event);
+
+            $event->delete();
 
          return response()->noContent();
 
     }
 }
-

@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event Management API - live demo</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #171a21;
+    --panel-2: #1e222b;
+    --line: #2a2f3a;
+    --text: #e6e9ef;
+    --muted: #9aa3b2;
+    --accent: #ff2d20;
+    --green: #3fb950;
+    --blue: #58a6ff;
+    --amber: #d29922;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  header {
+    border-bottom: 1px solid var(--line);
+    padding: 22px 28px 18px;
+    background: linear-gradient(180deg, #1a1e26, #12151b);
+  }
+  h1 { margin: 0 0 6px; font-size: 21px; letter-spacing: -.2px; }
+  header p { margin: 0; color: var(--muted); font-size: 14px; max-width: 760px; }
+  header a { color: var(--blue); text-decoration: none; }
+  header a:hover { text-decoration: underline; }
+  .token-bar {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .token-bar .label { color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
+  code, pre, input, textarea { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .token-bar code {
+    color: #ffd28a;
+    background: #10131a;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 4px 8px;
+    overflow-wrap: anywhere;
+  }
+  .layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); min-height: calc(100vh - 190px); }
+  aside { border-right: 1px solid var(--line); padding: 18px 12px; background: #12151b; }
+  aside h2 {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .1em;
+    color: var(--muted); margin: 16px 10px 8px; font-weight: 600;
+  }
+  aside h2:first-child { margin-top: 0; }
+  .ep {
+    display: flex; gap: 9px; align-items: baseline; width: 100%;
+    text-align: left; background: transparent; border: 1px solid transparent;
+    color: var(--text); padding: 8px 10px; border-radius: 7px; cursor: pointer;
+    font-size: 13.5px;
+  }
+  .ep:hover { background: var(--panel-2); }
+  .ep.active { background: var(--panel-2); border-color: var(--line); }
+  .ep .path { color: var(--muted); font-family: ui-monospace, monospace; font-size: 12.5px; overflow-wrap: anywhere; }
+  main { padding: 22px 28px 60px; max-width: 900px; }
+  .method {
+    font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700;
+    letter-spacing: .04em; padding: 2px 7px; border-radius: 5px; flex: 0 0 auto;
+  }
+  .m-GET { color: #79c0ff; background: rgba(88,166,255,.13); }
+  .m-POST { color: #7ee787; background: rgba(63,185,80,.13); }
+  .m-PATCH { color: #e3b341; background: rgba(210,153,34,.13); }
+  .m-DELETE { color: #ff7b72; background: rgba(255,45,32,.13); }
+  h3 { margin: 0 0 4px; font-size: 19px; }
+  .desc { color: var(--muted); margin: 0 0 18px; font-size: 14px; }
+  .badge {
+    display: inline-block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--muted); border: 1px solid var(--line); border-radius: 20px; padding: 1px 9px;
+    margin-left: 8px; vertical-align: 3px;
+  }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  input[type=text], textarea {
+    width: 100%; background: #0d1016; color: var(--text);
+    border: 1px solid var(--line); border-radius: 7px; padding: 9px 11px; font-size: 13px;
+  }
+  input[type=text]:focus, textarea:focus { outline: none; border-color: #3a4150; }
+  textarea { min-height: 132px; resize: vertical; line-height: 1.5; }
+  .actions { display: flex; gap: 10px; align-items: center; margin: 16px 0 6px; flex-wrap: wrap; }
+  button.primary {
+    background: var(--accent); color: #fff; border: 0; border-radius: 7px;
+    padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  button.primary:hover { background: #e0261a; }
+  button.ghost {
+    background: transparent; color: var(--muted); border: 1px solid var(--line);
+    border-radius: 7px; padding: 7px 12px; font-size: 12.5px; cursor: pointer;
+  }
+  button.ghost:hover { color: var(--text); border-color: #3a4150; }
+  .curl {
+    background: #0d1016; border: 1px solid var(--line); border-radius: 7px;
+    padding: 10px 12px; font-size: 12px; color: #9fb0c8; white-space: pre-wrap;
+    overflow-wrap: anywhere; margin: 10px 0 20px;
+  }
+  .resp-head { display: flex; gap: 12px; align-items: center; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+  .status { font-weight: 700; font-family: ui-monospace, monospace; }
+  .s-ok { color: var(--green); }
+  .s-warn { color: var(--amber); }
+  .s-bad { color: #ff7b72; }
+  pre.resp {
+    background: #0d1016; border: 1px solid var(--line); border-radius: 7px;
+    padding: 14px; font-size: 12.5px; line-height: 1.5; overflow: auto; max-height: 460px;
+    margin: 0; white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .note { color: var(--muted); font-size: 12.5px; margin: 26px 0 0; border-top: 1px solid var(--line); padding-top: 14px; }
+  @media (max-width: 780px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { border-right: 0; border-bottom: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Event Management API <span class="badge">Laravel 12 &middot; Sanctum</span></h1>
+  <p>
+    A REST API for events, organizers and attendees. Everything below runs against the live
+    deployment, so you can call it straight from this page. Source:
+    <a href="https://github.com/mohamedgamal22001/event-management-api" target="_blank" rel="noopener">github.com/mohamedgamal22001/event-management-api</a>
+  </p>
+  <div class="token-bar">
+    <span class="label">Demo token</span>
+    <code id="demoToken">1|9f3c7d1e5b8a4c6d2f0e7a1b3c5d8e9f</code>
+    <button class="ghost" id="copyToken" type="button">Copy</button>
+    <span style="color:var(--muted)">Send it as <code>Authorization: Bearer &lt;token&gt;</code>. The same account also works with <code>POST /api/login</code> (demo@eventmanagement.test / password).</span>
+  </div>
+</header>
+
+<div class="layout">
+  <aside id="sidebar"></aside>
+  <main>
+    <h3 id="epTitle">&nbsp;</h3>
+    <p class="desc" id="epDesc"></p>
+    <div id="fields"></div>
+    <div class="field" id="bodyField" style="display:none">
+      <label for="body">Request body (JSON)</label>
+      <textarea id="body" spellcheck="false"></textarea>
+    </div>
+    <div class="actions">
+      <button class="primary" id="send" type="button">Send request</button>
+      <button class="ghost" id="reset" type="button">Reset fields</button>
+    </div>
+    <div class="curl" id="curl"></div>
+    <div class="resp-head">
+      <span>Response</span>
+      <span class="status" id="status">-</span>
+      <span id="timing"></span>
+    </div>
+    <pre class="resp" id="resp">Pick an endpoint on the left and press "Send request".</pre>
+    <p class="note">
+      The demo database is rebuilt from seed data whenever the service restarts, so events created here are
+      temporary. Writes are rate limited to 60 requests per minute. This runs on a free instance that sleeps when
+      idle, so the first request after a quiet spell can take up to a minute.
+    </p>
+  </main>
+</div>
+
+<script>
+(function () {
+  var TOKEN = document.getElementById('demoToken').textContent.trim();
+
+  var endpoints = [
+    {
+      id: 'list', group: 'Public', method: 'GET', path: '/api/events', auth: false,
+      title: 'List events',
+      desc: 'Paginated list, newest first. Add include=user,attendees to embed the organizer and attendee records.',
+      query: [{ name: 'include', placeholder: 'user,attendees', value: 'user,attendees' },
+              { name: 'page', placeholder: '1', value: '' }]
+    },
+    {
+      id: 'show', group: 'Public', method: 'GET', path: '/api/events/{event}', auth: false,
+      title: 'Show one event',
+      desc: 'A single event by id. 404 when it does not exist.',
+      params: [{ name: 'event', label: 'Event id', value: '1' }],
+      query: [{ name: 'include', placeholder: 'user,attendees', value: 'attendees' }]
+    },
+    {
+      id: 'login', group: 'Public', method: 'POST', path: '/api/login', auth: false,
+      title: 'Log in',
+      desc: 'Exchanges email and password for a Sanctum token. Use the seeded demo account.',
+      body: { email: 'demo@eventmanagement.test', password: 'password' }
+    },
+    {
+      id: 'me', group: 'Authenticated', method: 'GET', path: '/api/user', auth: true,
+      title: 'Current user',
+      desc: 'Returns the account the token belongs to.'
+    },
+    {
+      id: 'store', group: 'Authenticated', method: 'POST', path: '/api/events', auth: true,
+      title: 'Create an event',
+      desc: 'Validates the payload and attaches the event to the token owner. 422 comes back with field errors.',
+      body: {
+        name: 'API Demo Night',
+        description: 'Created from the browser demo page.',
+        start_time: '2027-04-10 18:00:00',
+        end_time: '2027-04-10 21:00:00'
+      }
+    },
+    {
+      id: 'update', group: 'Authenticated', method: 'PATCH', path: '/api/events/{event}', auth: true,
+      title: 'Update an event',
+      desc: 'Partial update. Only the owner may change an event, otherwise 403.',
+      params: [{ name: 'event', label: 'Event id', value: '1' }],
+      body: { name: 'Renamed from the demo page' }
+    },
+    {
+      id: 'destroy', group: 'Authenticated', method: 'DELETE', path: '/api/events/{event}', auth: true,
+      title: 'Delete an event',
+      desc: 'Deletes an event you own and returns 204. Deleting someone else\'s event returns 403.',
+      params: [{ name: 'event', label: 'Event id', value: '1' }]
+    },
+    {
+      id: 'logout', group: 'Authenticated', method: 'POST', path: '/api/logout', auth: true, prelogin: true,
+      title: 'Log out',
+      desc: 'Revokes every token on an account. This demo signs in as a second seeded account (layla.hassan@example.com) and revokes that account\'s tokens, so the shared demo token above keeps working.'
+    }
+  ];
+
+  var current = endpoints[0];
+  var fieldState = {};
+
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  function buildSidebar() {
+    var side = document.getElementById('sidebar');
+    side.innerHTML = '';
+    ['Public', 'Authenticated'].forEach(function (group) {
+      side.appendChild(el('h2', null, group));
+      endpoints.filter(function (e) { return e.group === group; }).forEach(function (ep) {
+        var btn = el('button', 'ep' + (ep.id === current.id ? ' active' : ''));
+        btn.type = 'button';
+        btn.appendChild(el('span', 'method m-' + ep.method, ep.method));
+        btn.appendChild(el('span', 'path', ep.path.replace('/api', '')));
+        btn.addEventListener('click', function () { select(ep.id); });
+        side.appendChild(btn);
+      });
+    });
+  }
+
+  function select(id) {
+    current = endpoints.filter(function (e) { return e.id === id; })[0];
+    fieldState = {};
+    (current.params || []).forEach(function (p) { fieldState['p:' + p.name] = p.value || ''; });
+    (current.query || []).forEach(function (q) { fieldState['q:' + q.name] = q.value || ''; });
+    buildSidebar();
+    render();
+  }
+
+  function render() {
+    document.getElementById('epTitle').innerHTML = '';
+    var title = el('span', null, current.title);
+    document.getElementById('epTitle').appendChild(title);
+    var badge = el('span', 'badge', current.auth ? 'needs token' : 'public');
+    document.getElementById('epTitle').appendChild(badge);
+    document.getElementById('epDesc').textContent = current.method + ' ' + current.path + ' - ' + current.desc;
+
+    var fields = document.getElementById('fields');
+    fields.innerHTML = '';
+
+    (current.params || []).forEach(function (p) {
+      fields.appendChild(textField('Path: ' + p.label, 'p:' + p.name, p.placeholder || ''));
+    });
+    (current.query || []).forEach(function (q) {
+      fields.appendChild(textField('Query: ' + q.name, 'q:' + q.name, q.placeholder || ''));
+    });
+
+    var bodyField = document.getElementById('bodyField');
+    var body = document.getElementById('body');
+    if (current.body) {
+      bodyField.style.display = '';
+      body.value = JSON.stringify(current.body, null, 2);
+    } else {
+      bodyField.style.display = 'none';
+      body.value = '';
+    }
+
+    document.getElementById('resp').textContent = 'Ready. Press "Send request".';
+    document.getElementById('status').textContent = '-';
+    document.getElementById('status').className = 'status';
+    document.getElementById('timing').textContent = '';
+    updateCurl();
+  }
+
+  function textField(labelText, key, placeholder) {
+    var wrap = el('div', 'field');
+    var label = el('label', null, labelText);
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.placeholder = placeholder;
+    input.value = fieldState[key] || '';
+    input.addEventListener('input', function () {
+      fieldState[key] = input.value;
+      updateCurl();
+    });
+    wrap.appendChild(label);
+    wrap.appendChild(input);
+    return wrap;
+  }
+
+  function buildUrl() {
+    var path = current.path.replace(/\{(\w+)\}/g, function (_, name) {
+      return encodeURIComponent(fieldState['p:' + name] || '');
+    });
+    var qs = [];
+    (current.query || []).forEach(function (q) {
+      var value = fieldState['q:' + q.name];
+      if (value) qs.push(encodeURIComponent(q.name) + '=' + encodeURIComponent(value));
+    });
+    return path + (qs.length ? '?' + qs.join('&') : '');
+  }
+
+  function updateCurl() {
+    var url = location.origin + buildUrl();
+    var parts = ["curl -X " + current.method + " '" + url + "'"];
+    if (current.auth) parts.push("  -H 'Authorization: Bearer " + TOKEN + "'");
+    parts.push("  -H 'Accept: application/json'");
+    if (current.body) {
+      parts.push("  -H 'Content-Type: application/json'");
+      parts.push("  -d '" + (document.getElementById('body').value || '{}').replace(/\s+/g, ' ') + "'");
+    }
+    document.getElementById('curl').textContent = parts.join(" \\\n");
+  }
+
+  function send() {
+    var url = buildUrl();
+    var headers = { 'Accept': 'application/json' };
+    var options = { method: current.method, headers: headers };
+
+    if (current.auth) headers['Authorization'] = 'Bearer ' + TOKEN;
+
+    if (current.body) {
+      var raw = document.getElementById('body').value;
+      try {
+        JSON.parse(raw);
+      } catch (err) {
+        showResponse(0, null, 'Request body is not valid JSON: ' + err.message, 0);
+        return;
+      }
+      headers['Content-Type'] = 'application/json';
+      options.body = raw;
+    }
+
+    var started = performance.now();
+    var button = document.getElementById('send');
+    button.disabled = true;
+    button.textContent = 'Sending...';
+
+    // Logging out revokes every token on the account it is called for, so this
+    // endpoint signs in as a second seeded user instead of the demo account.
+    var tokenReady = current.prelogin
+      ? fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ email: 'layla.hassan@example.com', password: 'password' })
+        }).then(function (r) { return r.json(); }).then(function (data) {
+          if (!data.token) throw new Error('could not sign in for a throwaway token');
+          headers['Authorization'] = 'Bearer ' + data.token;
+        })
+      : Promise.resolve();
+
+    tokenReady.then(function () { return fetch(url, options); })
+      .then(function (response) {
+        return response.text().then(function (text) {
+          var parsed = text;
+          try { parsed = text ? JSON.parse(text) : '(empty response body)'; } catch (e) { /* keep text */ }
+          showResponse(response.status, parsed, null, performance.now() - started);
+        });
+      })
+      .catch(function (err) {
+        showResponse(0, null, 'Request failed: ' + err.message, performance.now() - started);
+      })
+      .then(function () {
+        button.disabled = false;
+        button.textContent = 'Send request';
+      });
+  }
+
+  function showResponse(status, payload, error, ms) {
+    var statusNode = document.getElementById('status');
+    document.getElementById('timing').textContent = ms ? Math.round(ms) + ' ms' : '';
+    var out = document.getElementById('resp');
+
+    if (error) {
+      statusNode.textContent = 'error';
+      statusNode.className = 'status s-bad';
+      out.textContent = error;
+      return;
+    }
+
+    statusNode.textContent = status + (status < 300 ? ' OK' : status < 400 ? ' Redirect' : ' Error');
+    statusNode.className = 'status ' + (status < 300 ? 's-ok' : status < 400 ? 's-warn' : 's-bad');
+    out.textContent = typeof payload === 'string' ? payload : JSON.stringify(payload, null, 2);
+  }
+
+  document.getElementById('send').addEventListener('click', send);
+  document.getElementById('reset').addEventListener('click', function () { select(current.id); });
+  document.getElementById('body').addEventListener('input', updateCurl);
+  document.getElementById('copyToken').addEventListener('click', function () {
+    var btn = document.getElementById('copyToken');
+    var done = function () {
+      btn.textContent = 'Copied';
+      setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(TOKEN).then(done, done);
+    } else {
+      done();
+    }
+  });
+
+  select(endpoints[0].id);
+})();
+</script>
+</body>
+</html>
