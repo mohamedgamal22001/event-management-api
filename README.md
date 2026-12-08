@@ -84,7 +84,8 @@ It covers the behaviour the API promises:
 - validation failures on create and update (required fields, date order, name length)
 - updating and deleting your own event, 403 on somebody else's
 - the 60-requests-per-minute write throttle returning 429
-- the event policy, as a unit test
+- creating attendee rows through mass assignment and through the event
+  relation, and the event policy, as unit tests
 
 GitHub Actions runs the same suite on PHP 8.4 with SQLite on every push and pull
 request: `.github/workflows/tests.yml`.

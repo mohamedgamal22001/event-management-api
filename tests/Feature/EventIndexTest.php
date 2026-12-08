@@ -54,7 +54,7 @@ class EventIndexTest extends TestCase
     public function test_relations_are_not_loaded_unless_requested(): void
     {
         $event = Event::factory()->create();
-        Attendee::forceCreate([
+        Attendee::create([
             'event_id' => $event->id,
             'user_id' => User::factory()->create()->id,
         ]);
@@ -69,8 +69,8 @@ class EventIndexTest extends TestCase
     {
         $owner = User::factory()->create();
         $event = Event::factory()->for($owner)->create();
-        Attendee::forceCreate(['event_id' => $event->id, 'user_id' => User::factory()->create()->id]);
-        Attendee::forceCreate(['event_id' => $event->id, 'user_id' => User::factory()->create()->id]);
+        Attendee::create(['event_id' => $event->id, 'user_id' => User::factory()->create()->id]);
+        Attendee::create(['event_id' => $event->id, 'user_id' => User::factory()->create()->id]);
 
         $response = $this->getJson('/api/events?include=user,attendees');
 

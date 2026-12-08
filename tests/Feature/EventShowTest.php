@@ -37,7 +37,7 @@ class EventShowTest extends TestCase
     {
         $owner = User::factory()->create();
         $event = Event::factory()->for($owner)->create();
-        Attendee::forceCreate(['event_id' => $event->id, 'user_id' => User::factory()->create()->id]);
+        Attendee::create(['event_id' => $event->id, 'user_id' => User::factory()->create()->id]);
 
         $this->getJson("/api/events/{$event->id}?include=user,attendees")
             ->assertOk()
