@@ -167,7 +167,8 @@
     <pre class="resp" id="resp">Pick an endpoint on the left and press "Send request".</pre>
     <p class="note">
       The demo database is rebuilt from seed data whenever the service restarts, so events created here are
-      temporary. Writes are rate limited to 60 requests per minute.
+      temporary. Writes are rate limited to 60 requests per minute. This runs on a free instance that sleeps when
+      idle, so the first request after a quiet spell can take up to a minute.
     </p>
   </main>
 </div>
