@@ -4,6 +4,7 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\PersonalAccessToken;
 use Tests\TestCase;
 
 class LoginTest extends TestCase
@@ -106,6 +107,11 @@ class LoginTest extends TestCase
             ->assertJsonPath('message', 'Logged out successfully');
 
         $this->assertDatabaseCount('personal_access_tokens', 0);
+        $this->assertNull(PersonalAccessToken::findToken($token));
+
+        // The guard keeps the user it resolved for the previous request, so a
+        // fresh one is needed before asking again with the revoked token.
+        $this->app['auth']->forgetGuards();
 
         $this->withHeader('Authorization', "Bearer {$token}")
             ->getJson('/api/user')
